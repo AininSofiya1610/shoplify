@@ -1,0 +1,28 @@
+/* =========================================
+   SHOPLIFY — Order Tracking Page
+   ========================================= */
+.tracking-page { padding: var(--space-6) 0; max-width: 800px; margin: 0 auto; }
+.tracking-search { background: var(--bg-card); border-radius: var(--radius-xl); border: 1px solid var(--border-color); padding: var(--space-6); margin-bottom: var(--space-6); text-align: center; }
+.tracking-search__title { font-size: var(--fs-xl); font-weight: var(--fw-bold); margin-bottom: var(--space-2); }
+.tracking-search__subtitle { color: var(--text-secondary); font-size: var(--fs-sm); margin-bottom: var(--space-5); }
+.tracking-search__form { display: flex; gap: var(--space-3); max-width: 500px; margin: 0 auto; }
+.tracking-search__form input { flex: 1; }
+.tracking-card { background: var(--bg-card); border-radius: var(--radius-xl); border: 1px solid var(--border-color); overflow: hidden; }
+.tracking-card__header { padding: var(--space-5); border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-3); }
+.tracking-card__order-id { font-size: var(--fs-lg); font-weight: var(--fw-bold); }
+.tracking-card__body { padding: var(--space-6); }
+.tracking-timeline { position: relative; padding-left: var(--space-8); }
+.tracking-timeline::before { content: ''; position: absolute; left: 15px; top: 0; bottom: 0; width: 2px; background: var(--border-color); }
+.timeline-item { position: relative; padding-bottom: var(--space-6); }
+.timeline-item:last-child { padding-bottom: 0; }
+.timeline-item__dot { position: absolute; left: calc(-1 * var(--space-8) + 8px); width: 16px; height: 16px; border-radius: var(--radius-full); background: var(--border-color); border: 3px solid var(--bg-card); z-index: 1; }
+.timeline-item.active .timeline-item__dot { background: var(--color-primary); box-shadow: 0 0 0 4px var(--color-primary-light); }
+.timeline-item.completed .timeline-item__dot { background: var(--color-success); }
+.timeline-item__title { font-size: var(--fs-base); font-weight: var(--fw-semibold); color: var(--text-primary); margin-bottom: var(--space-1); }
+.timeline-item__time { font-size: var(--fs-xs); color: var(--text-tertiary); }
+.timeline-item__desc { font-size: var(--fs-sm); color: var(--text-secondary); margin-top: var(--space-1); }
+.tracking-card__items { padding: var(--space-5); border-top: 1px solid var(--border-color); }
+
+@media (max-width: 768px) {
+  .tracking-search__form { flex-direction: column; }
+}

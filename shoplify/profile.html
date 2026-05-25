@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Account — Shoplify</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/variables.css"><link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/components.css"><link rel="stylesheet" href="css/layout.css"><link rel="stylesheet" href="css/pages/auth.css">
+</head>
+<body>
+  <div id="header-root"></div>
+  <main class="page-wrapper">
+    <div class="container profile-page" id="profile-content"></div>
+  </main>
+  <div id="footer-root"></div>
+  <script src="js/data.js"></script><script src="js/components/toast.js"></script><script src="js/components/header.js"></script><script src="js/components/footer.js"></script><script src="js/components/product-card.js"></script><script src="js/app.js"></script>
+  <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const user = ShoplifyData.getCurrentUser();
+    const container = document.getElementById('profile-content');
+    if (!user) { container.innerHTML = '<div class="empty-state" style="padding-top:var(--space-20)"><div class="empty-state__icon"><i class="fas fa-user-lock"></i></div><h3 class="empty-state__title">Please login to view your profile</h3><a href="auth.html" class="btn btn--primary mt-4">Login / Register</a></div>'; return; }
+
+    let activeTab = getParam('tab') || 'profile';
+    renderProfile();
+
+    function renderProfile() {
+      const orders = ShoplifyData.getOrders();
+      const wishlist = ShoplifyData.getWishlist().map(id => ShoplifyData.getProduct(id)).filter(Boolean);
+
+      container.innerHTML = `
+      <div class="profile-layout">
+        <aside class="profile-sidebar">
+          <div class="profile-sidebar__header">
+            <div class="profile-sidebar__avatar">${user.name.charAt(0).toUpperCase()}</div>
+            <div class="profile-sidebar__name">${user.name}</div>
+            <div class="profile-sidebar__email">${user.email}</div>
+          </div>
+          <nav class="profile-sidebar__nav">
+            <a class="profile-nav-item ${activeTab==='profile'?'active':''}" data-tab="profile"><i class="fas fa-user"></i> My Account</a>
+            <a class="profile-nav-item ${activeTab==='orders'?'active':''}" data-tab="orders"><i class="fas fa-box"></i> My Orders <span class="badge badge--primary" style="margin-left:auto">${orders.length}</span></a>
+            <a class="profile-nav-item ${activeTab==='wishlist'?'active':''}" data-tab="wishlist"><i class="fas fa-heart"></i> Wishlist <span class="badge badge--accent" style="margin-left:auto">${wishlist.length}</span></a>
+            <a class="profile-nav-item ${activeTab==='addresses'?'active':''}" data-tab="addresses"><i class="fas fa-map-marker-alt"></i> Addresses</a>
+            <div style="padding:var(--space-2) var(--space-4)"><button class="btn btn--ghost btn--sm btn--full" onclick="ShoplifyData.logout();window.location.href='index.html'"><i class="fas fa-sign-out-alt"></i> Logout</button></div>
+          </nav>
+        </aside>
+        <div class="profile-content" id="tab-content"></div>
+      </div>`;
+
+      const tabContent = document.getElementById('tab-content');
+
+      if (activeTab === 'profile') {
+        tabContent.innerHTML = `
+        <div class="profile-card"><h3 class="profile-card__title"><i class="fas fa-user" style="color:var(--color-primary)"></i> Personal Information</h3>
+          <form id="profile-form">
+            <div class="form-group"><label class="form-label">Full Name</label><input type="text" class="form-input" id="pf-name" value="${user.name}"></div>
+            <div class="form-group"><label class="form-label">Email</label><input type="email" class="form-input" id="pf-email" value="${user.email}" disabled></div>
+            <div class="form-group"><label class="form-label">Phone</label><input type="text" class="form-input" id="pf-phone" value="${user.phone || ''}"></div>
+            <button type="submit" class="btn btn--primary"><i class="fas fa-save"></i> Save Changes</button>
+          </form>
+        </div>`;
+        document.getElementById('profile-form').addEventListener('submit', (e) => { e.preventDefault(); ShoplifyData.updateProfile({ name: document.getElementById('pf-name').value, phone: document.getElementById('pf-phone').value }); Toast.success('Profile updated!'); });
+      }
+      else if (activeTab === 'orders') {
+        tabContent.innerHTML = `<div class="profile-card"><h3 class="profile-card__title"><i class="fas fa-box" style="color:var(--color-primary)"></i> My Orders</h3>
+          ${!orders.length ? '<div class="empty-state"><div class="empty-state__icon"><i class="fas fa-box-open"></i></div><h3 class="empty-state__title">No orders yet</h3><p class="empty-state__text">Your order history will appear here.</p><a href="products.html" class="btn btn--primary mt-4">Start Shopping</a></div>' :
+          orders.map(o => `<div class="order-card">
+            <div class="order-card__header"><span class="order-card__id">${o.id}</span><span class="badge ${o.status==='processing'?'badge--warning':o.status==='shipped'?'badge--primary':'badge--success'}">${o.status.charAt(0).toUpperCase()+o.status.slice(1)}</span></div>
+            <div class="order-card__items">${o.items.slice(0,3).map(item => `<div class="order-card__item"><img class="order-card__item-img" src="${item.product?.image || ''}" alt="" onerror="this.style.display='none'"><span class="order-card__item-name">${item.product?.name || 'Product'} x${item.qty}</span><span class="order-card__item-price">${formatRM((item.product?.price||0)*item.qty)}</span></div>`).join('')}${o.items.length > 3 ? `<div style="font-size:var(--fs-xs);color:var(--text-tertiary)">+${o.items.length-3} more items</div>` : ''}</div>
+            <div class="order-card__footer"><span class="order-card__total">Total: <strong>${formatRM(o.total)}</strong></span><div style="display:flex;gap:var(--space-2)"><a href="order-tracking.html?id=${o.id}" class="btn btn--secondary btn--sm"><i class="fas fa-truck"></i> Track</a></div></div>
+          </div>`).join('')}
+        </div>`;
+      }
+      else if (activeTab === 'wishlist') {
+        tabContent.innerHTML = `<div class="profile-card"><h3 class="profile-card__title"><i class="fas fa-heart" style="color:var(--color-accent)"></i> My Wishlist</h3>
+          ${!wishlist.length ? '<div class="empty-state"><div class="empty-state__icon"><i class="fas fa-heart"></i></div><h3 class="empty-state__title">Wishlist is empty</h3><p class="empty-state__text">Save items you love to your wishlist.</p><a href="products.html" class="btn btn--primary mt-4">Browse Products</a></div>' :
+          `<div class="wishlist-grid">${wishlist.map(p => ProductCard.render(p)).join('')}</div>`}
+        </div>`;
+      }
+      else if (activeTab === 'addresses') {
+        const addrs = user.addresses || [];
+        tabContent.innerHTML = `<div class="profile-card"><h3 class="profile-card__title"><i class="fas fa-map-marker-alt" style="color:var(--color-primary)"></i> My Addresses</h3>
+          ${addrs.map(a => `<div class="address-card" style="cursor:default"><div><div class="address-card__name">${a.name} | ${a.phone}</div><div class="address-card__detail">${a.address}</div>${a.isDefault ? '<span class="address-card__default">Default</span>' : ''}</div></div>`).join('')}
+          ${!addrs.length ? '<p style="color:var(--text-secondary)">No saved addresses.</p>' : ''}
+        </div>`;
+      }
+
+      // Nav switching
+      document.querySelectorAll('.profile-nav-item').forEach(item => {
+        item.addEventListener('click', () => { activeTab = item.dataset.tab; renderProfile(); });
+      });
+    }
+  });
+  </script>
+</body>
+</html>

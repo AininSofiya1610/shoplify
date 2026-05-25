@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shoplify — Shop Smart, Live Better</title>
+  <meta name="description" content="Discover millions of products at unbeatable prices. Free shipping, flash deals, and secure checkout on Shoplify.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/pages/home.css">
+</head>
+<body>
+  <div id="header-root"></div>
+  <main class="page-wrapper">
+    <div class="container" style="padding-top:var(--space-6)">
+      <!-- Hero Carousel -->
+      <div class="hero-carousel" id="hero-carousel">
+        <div class="hero-carousel__track" id="hero-track">
+          <div class="hero-slide" style="background:linear-gradient(135deg,#FF6B35,#FF8F65)">
+            <div class="hero-slide__content">
+              <span class="hero-slide__tag">🔥 Mega Sale</span>
+              <h1 class="hero-slide__title">Up to 50% Off Everything</h1>
+              <p class="hero-slide__desc">Shop the biggest sale of the season with free shipping on orders over RM15</p>
+              <a href="products.html" class="hero-slide__cta">Shop Now <i class="fas fa-arrow-right"></i></a>
+            </div>
+          </div>
+          <div class="hero-slide" style="background:linear-gradient(135deg,#1A1A2E,#2D2D44)">
+            <div class="hero-slide__content">
+              <span class="hero-slide__tag">⚡ Flash Deals</span>
+              <h1 class="hero-slide__title">Lightning Deals Every Hour</h1>
+              <p class="hero-slide__desc">Grab limited-time deals before they're gone. New deals every hour!</p>
+              <a href="products.html?flash=true" class="hero-slide__cta">View Deals <i class="fas fa-bolt"></i></a>
+            </div>
+          </div>
+          <div class="hero-slide" style="background:linear-gradient(135deg,#E84393,#FF6B35)">
+            <div class="hero-slide__content">
+              <span class="hero-slide__tag">🆕 New Arrivals</span>
+              <h1 class="hero-slide__title">Fresh Styles Just Dropped</h1>
+              <p class="hero-slide__desc">Discover the latest trends in fashion, electronics, and more</p>
+              <a href="products.html?category=fashion" class="hero-slide__cta">Explore <i class="fas fa-arrow-right"></i></a>
+            </div>
+          </div>
+        </div>
+        <button class="hero-carousel__nav hero-carousel__nav--prev" id="hero-prev"><i class="fas fa-chevron-left"></i></button>
+        <button class="hero-carousel__nav hero-carousel__nav--next" id="hero-next"><i class="fas fa-chevron-right"></i></button>
+        <div class="hero-carousel__dots" id="hero-dots"></div>
+      </div>
+
+      <!-- Features Banner -->
+      <div class="features-banner">
+        <div class="feature-item"><div class="feature-item__icon"><i class="fas fa-truck"></i></div><div><div class="feature-item__text">Free Shipping</div><div class="feature-item__sub">On orders over RM15</div></div></div>
+        <div class="feature-item"><div class="feature-item__icon"><i class="fas fa-shield-alt"></i></div><div><div class="feature-item__text">Secure Payment</div><div class="feature-item__sub">100% protected</div></div></div>
+        <div class="feature-item"><div class="feature-item__icon"><i class="fas fa-undo"></i></div><div><div class="feature-item__text">Easy Returns</div><div class="feature-item__sub">15-day return policy</div></div></div>
+        <div class="feature-item"><div class="feature-item__icon"><i class="fas fa-headset"></i></div><div><div class="feature-item__text">24/7 Support</div><div class="feature-item__sub">Ready to help</div></div></div>
+      </div>
+
+      <!-- Flash Deals -->
+      <section class="flash-deals section" id="flash-deals-section">
+        <div class="flash-deals__header">
+          <h2 class="flash-deals__title"><i class="fas fa-bolt"></i> Flash Deals</h2>
+          <div class="flash-deals__timer">
+            <span style="font-size:var(--fs-sm);color:var(--text-secondary);margin-right:var(--space-2)">Ends in</span>
+            <div class="countdown" id="flash-countdown"></div>
+          </div>
+          <a href="products.html?flash=true" class="section__link" style="margin-left:auto">View All <i class="fas fa-chevron-right"></i></a>
+        </div>
+        <div class="flash-deals__scroll" id="flash-deals-grid"></div>
+      </section>
+
+      <!-- Categories -->
+      <section class="section">
+        <div class="section__header">
+          <h2 class="section__title"><i class="fas fa-th-large"></i> Shop by Category</h2>
+          <a href="products.html" class="section__link">View All <i class="fas fa-chevron-right"></i></a>
+        </div>
+        <div class="categories-grid" id="categories-grid"></div>
+      </section>
+
+      <!-- Trending Products -->
+      <section class="section">
+        <div class="section__header">
+          <h2 class="section__title"><i class="fas fa-fire"></i> Trending Now</h2>
+          <a href="products.html" class="section__link">View All <i class="fas fa-chevron-right"></i></a>
+        </div>
+        <div class="product-grid stagger-children" id="trending-grid"></div>
+      </section>
+
+      <!-- Just For You -->
+      <section class="section">
+        <div class="section__header">
+          <h2 class="section__title"><i class="fas fa-sparkles"></i> Just For You</h2>
+        </div>
+        <div class="product-grid stagger-children" id="foryou-grid"></div>
+      </section>
+    </div>
+  </main>
+  <div id="footer-root"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/components/toast.js"></script>
+  <script src="js/components/header.js"></script>
+  <script src="js/components/footer.js"></script>
+  <script src="js/components/product-card.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    // ---- Hero Carousel ----
+    const track = document.getElementById('hero-track');
+    const slides = track.children;
+    const dotsContainer = document.getElementById('hero-dots');
+    let currentSlide = 0;
+    const totalSlides = slides.length;
+
+    for (let i = 0; i < totalSlides; i++) {
+      const dot = document.createElement('button');
+      dot.className = 'hero-carousel__dot' + (i === 0 ? ' active' : '');
+      dot.addEventListener('click', () => goToSlide(i));
+      dotsContainer.appendChild(dot);
+    }
+
+    function goToSlide(n) {
+      currentSlide = (n + totalSlides) % totalSlides;
+      track.style.transform = `translateX(-${currentSlide * 100}%)`;
+      dotsContainer.querySelectorAll('.hero-carousel__dot').forEach((d, i) => d.classList.toggle('active', i === currentSlide));
+    }
+    document.getElementById('hero-prev').addEventListener('click', () => goToSlide(currentSlide - 1));
+    document.getElementById('hero-next').addEventListener('click', () => goToSlide(currentSlide + 1));
+    setInterval(() => goToSlide(currentSlide + 1), 5000);
+
+    // ---- Flash Deals Countdown ----
+    function updateCountdown() {
+      const now = new Date();
+      const end = new Date(now);
+      end.setHours(end.getHours() + 2 - (end.getHours() % 2), 0, 0, 0);
+      const diff = end - now;
+      const h = String(Math.floor(diff / 3600000)).padStart(2, '0');
+      const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+      const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+      document.getElementById('flash-countdown').innerHTML = `<span class="countdown__block">${h}</span><span class="countdown__separator">:</span><span class="countdown__block">${m}</span><span class="countdown__separator">:</span><span class="countdown__block">${s}</span>`;
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // ---- Flash Deals Grid ----
+    const flashDeals = ShoplifyData.getFlashDeals();
+    document.getElementById('flash-deals-grid').innerHTML = flashDeals.map(p => ProductCard.render(p)).join('');
+
+    // ---- Categories ----
+    document.getElementById('categories-grid').innerHTML = ShoplifyData.categories.map(c => `
+      <a href="products.html?category=${c.id}" class="category-card">
+        <div class="category-card__icon" style="background:${c.bg};color:${c.color}"><i class="${c.icon}"></i></div>
+        <span class="category-card__name">${c.name}</span>
+      </a>
+    `).join('');
+
+    // ---- Trending ----
+    const trending = [...ShoplifyData.products].sort((a, b) => b.sold - a.sold).slice(0, 10);
+    ProductCard.renderGrid(trending, 'trending-grid');
+
+    // ---- For You (random) ----
+    const shuffled = [...ShoplifyData.products].sort(() => Math.random() - 0.5).slice(0, 10);
+    ProductCard.renderGrid(shuffled, 'foryou-grid');
+  });
+  </script>
+</body>
+</html>

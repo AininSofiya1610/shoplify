@@ -1,0 +1,348 @@
+/* =========================================
+   SHOPLIFY — Auth Page Styles
+   ========================================= */
+
+.auth-page {
+  min-height: calc(100vh - var(--header-height));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-8) var(--space-4);
+  background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--color-primary-light) 100%);
+}
+
+.auth-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-xl);
+  width: 100%;
+  max-width: 440px;
+  overflow: hidden;
+  animation: fadeInUp 0.5s ease;
+}
+
+.auth-card__header {
+  text-align: center;
+  padding: var(--space-8) var(--space-6) var(--space-4);
+}
+.auth-card__logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-heading);
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-extrabold);
+  color: var(--color-primary);
+  margin-bottom: var(--space-4);
+  text-decoration: none;
+}
+.auth-card__logo i {
+  font-size: var(--fs-xl);
+}
+.auth-card__subtitle {
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+
+.auth-tabs {
+  display: flex;
+  margin: 0 var(--space-6);
+  border-bottom: 2px solid var(--border-color);
+}
+.auth-tab {
+  flex: 1;
+  padding: var(--space-3);
+  text-align: center;
+  font-size: var(--fs-base);
+  font-weight: var(--fw-medium);
+  color: var(--text-secondary);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  background: none;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+}
+.auth-tab:hover {
+  color: var(--color-primary);
+}
+.auth-tab.active {
+  color: var(--color-primary);
+  border-bottom-color: var(--color-primary);
+  font-weight: var(--fw-semibold);
+}
+
+.auth-form {
+  padding: var(--space-6);
+}
+.auth-form .form-group {
+  margin-bottom: var(--space-4);
+}
+.auth-form .form-input {
+  padding: var(--space-3) var(--space-4);
+  padding-left: var(--space-10);
+}
+
+.auth-form__options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-5);
+  font-size: var(--fs-sm);
+}
+.auth-form__remember {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.auth-form__remember input {
+  accent-color: var(--color-primary);
+}
+.auth-form__forgot {
+  color: var(--color-primary);
+  font-weight: var(--fw-medium);
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-5) 0;
+}
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border-color);
+}
+.auth-divider__text {
+  font-size: var(--fs-xs);
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.auth-social {
+  display: flex;
+  gap: var(--space-3);
+}
+.auth-social__btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-md);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  background: var(--bg-card);
+}
+.auth-social__btn:hover {
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
+}
+.auth-social__btn i {
+  font-size: var(--fs-lg);
+}
+
+/* Password strength */
+.password-strength {
+  margin-top: var(--space-2);
+}
+.password-strength__bar {
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--bg-tertiary);
+  overflow: hidden;
+  margin-bottom: var(--space-1);
+}
+.password-strength__fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  transition: all var(--transition-base);
+  width: 0;
+}
+.password-strength__fill.weak { width: 33%; background: var(--color-error); }
+.password-strength__fill.medium { width: 66%; background: var(--color-warning); }
+.password-strength__fill.strong { width: 100%; background: var(--color-success); }
+.password-strength__text {
+  font-size: var(--fs-xs);
+  color: var(--text-tertiary);
+}
+
+/* ---- Profile Page ---- */
+.profile-page {
+  padding: var(--space-6) 0;
+}
+.profile-layout {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: var(--space-6);
+}
+
+/* Profile Sidebar */
+.profile-sidebar {
+  background: var(--bg-card);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border-color);
+  overflow: hidden;
+}
+.profile-sidebar__header {
+  padding: var(--space-6);
+  text-align: center;
+  background: var(--color-primary-gradient);
+  color: #fff;
+}
+.profile-sidebar__avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-full);
+  background: rgba(255,255,255,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-bold);
+  margin: 0 auto var(--space-3);
+  border: 3px solid rgba(255,255,255,0.3);
+}
+.profile-sidebar__name {
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
+}
+.profile-sidebar__email {
+  font-size: var(--fs-xs);
+  opacity: 0.8;
+  margin-top: var(--space-1);
+}
+.profile-sidebar__nav {
+  padding: var(--space-2);
+}
+.profile-nav-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  text-decoration: none;
+}
+.profile-nav-item:hover {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+}
+.profile-nav-item.active {
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  font-weight: var(--fw-medium);
+}
+.profile-nav-item i {
+  width: 20px;
+  text-align: center;
+}
+
+/* Profile Content */
+.profile-content {
+  min-width: 0;
+}
+.profile-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border-color);
+  padding: var(--space-6);
+  margin-bottom: var(--space-4);
+}
+.profile-card__title {
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-bold);
+  margin-bottom: var(--space-5);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border-color);
+}
+
+/* Order History */
+.order-card {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin-bottom: var(--space-4);
+}
+.order-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg-secondary);
+  font-size: var(--fs-sm);
+}
+.order-card__id {
+  font-weight: var(--fw-semibold);
+  color: var(--text-primary);
+}
+.order-card__items {
+  padding: var(--space-4);
+}
+.order-card__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+}
+.order-card__item-img {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+  background: var(--bg-tertiary);
+}
+.order-card__item-name {
+  flex: 1;
+  font-size: var(--fs-sm);
+}
+.order-card__item-price {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--color-primary);
+}
+.order-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--border-color);
+}
+.order-card__total {
+  font-size: var(--fs-base);
+}
+.order-card__total strong {
+  color: var(--color-primary);
+  font-size: var(--fs-lg);
+}
+
+/* Wishlist Grid */
+.wishlist-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-3);
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 768px) {
+  .auth-card { max-width: 100%; margin: 0 var(--space-2); }
+  .profile-layout { grid-template-columns: 1fr; }
+  .profile-sidebar { order: -1; }
+  .wishlist-grid { grid-template-columns: repeat(2, 1fr); }
+}

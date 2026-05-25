@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel — Shoplify</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/variables.css"><link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/components.css"><link rel="stylesheet" href="css/layout.css"><link rel="stylesheet" href="css/pages/admin.css">
+</head>
+<body>
+  <div class="panel-layout">
+    <!-- Sidebar -->
+    <aside class="panel-sidebar" id="admin-sidebar">
+      <div class="panel-sidebar__logo"><a href="index.html"><i class="fas fa-shopping-bag"></i> Shoplify</a><span class="panel-sidebar__badge">Admin</span></div>
+      <nav class="panel-sidebar__nav">
+        <a class="panel-nav-item active" data-section="dashboard"><i class="fas fa-chart-line"></i> Dashboard</a>
+        <a class="panel-nav-item" data-section="products"><i class="fas fa-box"></i> Products</a>
+        <a class="panel-nav-item" data-section="orders"><i class="fas fa-receipt"></i> Orders</a>
+        <a class="panel-nav-item" data-section="users"><i class="fas fa-users"></i> Users</a>
+        <a class="panel-nav-item" data-section="sellers"><i class="fas fa-store"></i> Sellers</a>
+        <a class="panel-nav-item" data-section="vouchers"><i class="fas fa-ticket-alt"></i> Vouchers</a>
+      </nav>
+      <div class="panel-sidebar__footer">
+        <a href="index.html" class="panel-nav-item"><i class="fas fa-arrow-left"></i> Back to Store</a>
+        <div class="panel-nav-item" id="admin-logout"><i class="fas fa-sign-out-alt"></i> Logout</div>
+      </div>
+    </aside>
+
+    <!-- Content -->
+    <main class="panel-content">
+      <div class="panel-header">
+        <button class="panel-mobile-toggle" id="panel-mobile-toggle"><i class="fas fa-bars"></i></button>
+        <h1 class="panel-header__title" id="panel-title">Dashboard</h1>
+        <div class="panel-header__actions">
+          <button class="theme-toggle" id="theme-toggle" style="color:var(--text-secondary)"><i class="fas fa-moon"></i></button>
+          <div style="display:flex;align-items:center;gap:var(--space-2)"><span class="avatar avatar--sm" id="admin-avatar">A</span><span style="font-weight:600;font-size:var(--fs-sm)" id="admin-name">Admin</span></div>
+        </div>
+      </div>
+      <div class="panel-body" id="panel-body"></div>
+    </main>
+  </div>
+
+  <!-- Product Modal -->
+  <div class="panel-modal" id="product-modal" style="display:none">
+    <div class="panel-modal__content" style="max-width:650px">
+      <div class="modal__header"><h3 class="modal__title" id="modal-product-title">Add Product</h3><button class="modal__close" onclick="document.getElementById('product-modal').style.display='none'">&times;</button></div>
+      <div class="modal__body">
+        <form id="product-form">
+          <div class="form-group"><label class="form-label">Product Name</label><input type="text" class="form-input" id="pf-name" required></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4)">
+            <div class="form-group"><label class="form-label">Price (RM)</label><input type="number" class="form-input" id="pf-price" step="0.01" required></div>
+            <div class="form-group"><label class="form-label">Original Price (RM)</label><input type="number" class="form-input" id="pf-original" step="0.01"></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4)">
+            <div class="form-group"><label class="form-label">Category</label><select class="form-input" id="pf-category"><option value="electronics">Electronics</option><option value="fashion">Fashion</option><option value="home">Home & Living</option><option value="beauty">Beauty</option><option value="sports">Sports</option><option value="food">Food & Beverages</option></select></div>
+            <div class="form-group"><label class="form-label">Stock</label><input type="number" class="form-input" id="pf-stock" required></div>
+          </div>
+          <div class="form-group"><label class="form-label">Image URL</label><input type="text" class="form-input" id="pf-image" placeholder="https://picsum.photos/seed/yourproduct/400"></div>
+          <div class="form-group"><label class="form-label">Description</label><textarea class="form-input" id="pf-desc" rows="3"></textarea></div>
+          <div class="form-group"><label class="form-label">Variations (comma-separated)</label><input type="text" class="form-input" id="pf-variations" placeholder="Black, White, Red"></div>
+          <div class="form-group"><label class="form-label">Location</label><input type="text" class="form-input" id="pf-location" value="Kuala Lumpur"></div>
+          <div class="form-group"><label class="auth-form__remember"><input type="checkbox" id="pf-flash"> Flash Deal</label></div>
+          <input type="hidden" id="pf-edit-id">
+          <div style="display:flex;gap:var(--space-3);justify-content:flex-end">
+            <button type="button" class="btn btn--ghost" onclick="document.getElementById('product-modal').style.display='none'">Cancel</button>
+            <button type="submit" class="btn btn--primary" id="pf-submit">Add Product</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Voucher Modal -->
+  <div class="panel-modal" id="voucher-modal" style="display:none">
+    <div class="panel-modal__content" style="max-width:480px">
+      <div class="modal__header"><h3 class="modal__title">Add Voucher</h3><button class="modal__close" onclick="document.getElementById('voucher-modal').style.display='none'">&times;</button></div>
+      <div class="modal__body">
+        <form id="voucher-form">
+          <div class="form-group"><label class="form-label">Voucher Code</label><input type="text" class="form-input" id="vf-code" required placeholder="e.g. SAVE20" style="text-transform:uppercase"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4)">
+            <div class="form-group"><label class="form-label">Type</label><select class="form-input" id="vf-type"><option value="percent">Percentage</option><option value="fixed">Fixed Amount</option><option value="shipping">Free Shipping</option></select></div>
+            <div class="form-group"><label class="form-label">Discount Value</label><input type="number" class="form-input" id="vf-discount" step="0.01"></div>
+          </div>
+          <div class="form-group"><label class="form-label">Min Spend (RM)</label><input type="number" class="form-input" id="vf-minspend" step="0.01" value="0"></div>
+          <div class="form-group"><label class="form-label">Description</label><input type="text" class="form-input" id="vf-desc" placeholder="Short description"></div>
+          <div style="display:flex;gap:var(--space-3);justify-content:flex-end">
+            <button type="button" class="btn btn--ghost" onclick="document.getElementById('voucher-modal').style.display='none'">Cancel</button>
+            <button type="submit" class="btn btn--primary">Add Voucher</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script><script src="js/components/toast.js"></script><script src="js/app.js"></script>
+  <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    // Auth check
+    const user = ShoplifyData.getCurrentUser();
+    if (!user || user.role !== 'admin') { window.location.href = 'auth.html'; return; }
+    document.getElementById('admin-avatar').textContent = user.name.charAt(0);
+    document.getElementById('admin-name').textContent = user.name;
+
+    // Theme
+    const theme = ShoplifyData.getTheme();
+    document.documentElement.setAttribute('data-theme', theme);
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      const t = ShoplifyData.toggleTheme();
+      document.querySelector('#theme-toggle i').className = t === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+    });
+    document.getElementById('admin-logout').addEventListener('click', () => { ShoplifyData.logout(); window.location.href = 'index.html'; });
+
+    // Mobile sidebar toggle
+    document.getElementById('panel-mobile-toggle').addEventListener('click', () => document.getElementById('admin-sidebar').classList.toggle('active'));
+
+    // Navigation
+    let currentSection = 'dashboard';
+    document.querySelectorAll('.panel-nav-item[data-section]').forEach(item => {
+      item.addEventListener('click', () => {
+        document.querySelectorAll('.panel-nav-item').forEach(n => n.classList.remove('active'));
+        item.classList.add('active');
+        currentSection = item.dataset.section;
+        document.getElementById('panel-title').textContent = item.textContent.trim();
+        document.getElementById('admin-sidebar').classList.remove('active');
+        renderSection();
+      });
+    });
+
+    function renderSection() {
+      const body = document.getElementById('panel-body');
+      switch(currentSection) {
+        case 'dashboard': renderDashboard(body); break;
+        case 'products': renderProducts(body); break;
+        case 'orders': renderOrders(body); break;
+        case 'users': renderUsers(body); break;
+        case 'sellers': renderSellers(body); break;
+        case 'vouchers': renderVouchersSection(body); break;
+      }
+    }
+
+    // ---- DASHBOARD ----
+    function renderDashboard(body) {
+      const orders = ShoplifyData.getAllOrders();
+      const users = ShoplifyData.getAllUsers();
+      const products = ShoplifyData.getAllProducts();
+      const revenue = orders.reduce((s, o) => s + (o.total || 0), 0);
+      const processing = orders.filter(o => o.status === 'processing').length;
+      const sellers = ShoplifyData.getSellers();
+
+      body.innerHTML = `
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-card__icon" style="background:var(--color-primary-light);color:var(--color-primary)"><i class="fas fa-dollar-sign"></i></div><div class="stat-card__info"><div class="stat-card__value">${formatRM(revenue)}</div><div class="stat-card__label">Total Revenue</div></div></div>
+          <div class="stat-card"><div class="stat-card__icon" style="background:var(--color-info-light);color:var(--color-info)"><i class="fas fa-receipt"></i></div><div class="stat-card__info"><div class="stat-card__value">${orders.length}</div><div class="stat-card__label">Total Orders</div></div></div>
+          <div class="stat-card"><div class="stat-card__icon" style="background:var(--color-success-light);color:var(--color-success)"><i class="fas fa-users"></i></div><div class="stat-card__info"><div class="stat-card__value">${users.length}</div><div class="stat-card__label">Users</div></div></div>
+          <div class="stat-card"><div class="stat-card__icon" style="background:var(--color-warning-light);color:var(--color-warning)"><i class="fas fa-box"></i></div><div class="stat-card__info"><div class="stat-card__value">${products.length}</div><div class="stat-card__label">Products</div></div></div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:var(--space-6);margin-top:var(--space-6)">
+          <div class="chart-card">
+            <h3 style="margin-bottom:var(--space-4)">Recent Orders</h3>
+            ${orders.length ? `<table class="data-table"><thead><tr><th>Order ID</th><th>Date</th><th>Total</th><th>Status</th></tr></thead><tbody>
+              ${orders.slice(0,8).map(o => `<tr><td><strong>${o.id}</strong></td><td>${new Date(o.date).toLocaleDateString()}</td><td>${formatRM(o.total)}</td><td><span class="badge ${o.status==='processing'?'badge--warning':o.status==='shipped'?'badge--primary':'badge--success'}">${o.status}</span></td></tr>`).join('')}
+            </tbody></table>` : '<p style="color:var(--text-tertiary);text-align:center;padding:var(--space-8)">No orders yet</p>'}
+          </div>
+          <div>
+            <div class="chart-card" style="margin-bottom:var(--space-4)">
+              <h3 style="margin-bottom:var(--space-4)">Quick Stats</h3>
+              <div style="display:flex;flex-direction:column;gap:var(--space-3)">
+                <div style="display:flex;justify-content:space-between;font-size:var(--fs-sm)"><span style="color:var(--text-secondary)">Processing</span><span class="badge badge--warning">${processing}</span></div>
+                <div style="display:flex;justify-content:space-between;font-size:var(--fs-sm)"><span style="color:var(--text-secondary)">Sellers</span><span class="badge badge--primary">${sellers.length}</span></div>
+                <div style="display:flex;justify-content:space-between;font-size:var(--fs-sm)"><span style="color:var(--text-secondary)">Pending Sellers</span><span class="badge badge--accent">${sellers.filter(s => s.shop?.status==='pending').length}</span></div>
+                <div style="display:flex;justify-content:space-between;font-size:var(--fs-sm)"><span style="color:var(--text-secondary)">Vouchers Active</span><span class="badge badge--success">${ShoplifyData.getVouchers().length}</span></div>
+              </div>
+            </div>
+            <div class="chart-card">
+              <h3 style="margin-bottom:var(--space-4)">Products by Category</h3>
+              ${ShoplifyData.categories.map(c => { const count = products.filter(p => p.category === c.id).length; return `<div style="display:flex;align-items:center;gap:var(--space-3);margin-bottom:var(--space-2)"><i class="${c.icon}" style="color:${c.color};width:20px;text-align:center"></i><span style="flex:1;font-size:var(--fs-sm)">${c.name}</span><span style="font-weight:600;font-size:var(--fs-sm)">${count}</span></div>`; }).join('')}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    // ---- PRODUCTS ----
+    function renderProducts(body) {
+      const products = ShoplifyData.getAllProducts();
+      body.innerHTML = `
+        <div class="toolbar">
+          <input type="text" class="form-input" id="product-search" placeholder="Search products..." style="max-width:300px">
+          <button class="btn btn--primary" id="add-product-btn"><i class="fas fa-plus"></i> Add Product</button>
+        </div>
+        <div class="chart-card mt-4">
+          <table class="data-table"><thead><tr><th style="width:50px">Image</th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Rating</th><th>Sold</th><th>Actions</th></tr></thead>
+          <tbody id="products-tbody">
+            ${products.map(p => `<tr>
+              <td><img src="${p.image}" style="width:40px;height:40px;border-radius:var(--radius-sm);object-fit:cover" onerror="this.style.display='none'"></td>
+              <td><strong>${p.name}</strong></td>
+              <td><span class="badge badge--primary">${p.category}</span></td>
+              <td>${formatRM(p.price)}</td>
+              <td>${p.stock || 0}</td>
+              <td>${p.rating ? '⭐ '+p.rating : '—'}</td>
+              <td>${(p.sold||0).toLocaleString()}</td>
+              <td class="data-table__actions"><button class="btn btn--ghost btn--sm edit-product" data-id="${p.id}" title="Edit"><i class="fas fa-edit"></i></button><button class="btn btn--ghost btn--sm delete-product" data-id="${p.id}" title="Delete" style="color:var(--color-error)"><i class="fas fa-trash"></i></button></td>
+            </tr>`).join('')}
+          </tbody></table>
+        </div>`;
+
+      document.getElementById('add-product-btn').addEventListener('click', () => openProductModal());
+      body.querySelectorAll('.edit-product').forEach(btn => btn.addEventListener('click', () => openProductModal(parseInt(btn.dataset.id))));
+      body.querySelectorAll('.delete-product').forEach(btn => btn.addEventListener('click', () => { if(confirm('Delete this product?')) { ShoplifyData.deleteProduct(parseInt(btn.dataset.id)); renderProducts(body); Toast.success('Product deleted'); } }));
+      document.getElementById('product-search').addEventListener('input', (e) => {
+        const q = e.target.value.toLowerCase();
+        body.querySelectorAll('#products-tbody tr').forEach(row => { row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none'; });
+      });
+    }
+
+    function openProductModal(editId = null) {
+      const modal = document.getElementById('product-modal');
+      const form = document.getElementById('product-form');
+      document.getElementById('modal-product-title').textContent = editId ? 'Edit Product' : 'Add Product';
+      document.getElementById('pf-submit').textContent = editId ? 'Save Changes' : 'Add Product';
+      if (editId) {
+        const p = ShoplifyData.getProduct(editId);
+        if (p) {
+          document.getElementById('pf-name').value = p.name;
+          document.getElementById('pf-price').value = p.price;
+          document.getElementById('pf-original').value = p.originalPrice || '';
+          document.getElementById('pf-category').value = p.category;
+          document.getElementById('pf-stock').value = p.stock || 0;
+          document.getElementById('pf-image').value = p.image || '';
+          document.getElementById('pf-desc').value = p.description || '';
+          document.getElementById('pf-variations').value = (p.variations || []).join(', ');
+          document.getElementById('pf-location').value = p.location || '';
+          document.getElementById('pf-flash').checked = p.flash || false;
+          document.getElementById('pf-edit-id').value = editId;
+        }
+      } else { form.reset(); document.getElementById('pf-edit-id').value = ''; }
+      modal.style.display = 'flex';
+    }
+
+    document.getElementById('product-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const data = {
+        name: document.getElementById('pf-name').value,
+        price: parseFloat(document.getElementById('pf-price').value),
+        originalPrice: parseFloat(document.getElementById('pf-original').value) || null,
+        category: document.getElementById('pf-category').value,
+        stock: parseInt(document.getElementById('pf-stock').value),
+        image: document.getElementById('pf-image').value || 'https://picsum.photos/seed/' + Date.now() + '/400',
+        images: [document.getElementById('pf-image').value || 'https://picsum.photos/seed/' + Date.now() + '/400'],
+        description: document.getElementById('pf-desc').value,
+        variations: document.getElementById('pf-variations').value.split(',').map(v => v.trim()).filter(Boolean),
+        location: document.getElementById('pf-location').value || 'Kuala Lumpur',
+        flash: document.getElementById('pf-flash').checked,
+        sellerId: user.id,
+      };
+      const editId = document.getElementById('pf-edit-id').value;
+      if (editId) { ShoplifyData.editProduct(parseInt(editId), data); Toast.success('Product updated'); }
+      else { ShoplifyData.addProduct(data); Toast.success('Product added'); }
+      document.getElementById('product-modal').style.display = 'none';
+      renderProducts(document.getElementById('panel-body'));
+    });
+
+    // ---- ORDERS ----
+    function renderOrders(body) {
+      const orders = ShoplifyData.getAllOrders();
+      body.innerHTML = `
+        <div class="toolbar">
+          <input type="text" class="form-input" id="order-search" placeholder="Search orders..." style="max-width:300px">
+          <span style="font-size:var(--fs-sm);color:var(--text-secondary)">${orders.length} orders total</span>
+        </div>
+        <div class="chart-card mt-4">
+          ${!orders.length ? '<p style="text-align:center;color:var(--text-tertiary);padding:var(--space-8)">No orders yet</p>' : `
+          <table class="data-table"><thead><tr><th>Order ID</th><th>Date</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th><th>Actions</th></tr></thead><tbody id="orders-tbody">
+            ${orders.map(o => `<tr>
+              <td><strong>${o.id}</strong></td>
+              <td>${new Date(o.date).toLocaleDateString()}</td>
+              <td>${o.items.length} items</td>
+              <td><strong>${formatRM(o.total)}</strong></td>
+              <td>${o.payment || '—'}</td>
+              <td><span class="badge ${o.status==='processing'?'badge--warning':o.status==='shipped'?'badge--primary':'badge--success'}">${o.status}</span></td>
+              <td class="data-table__actions">
+                <select class="form-input" style="padding:var(--space-1) var(--space-2);font-size:var(--fs-xs);width:auto;min-width:100px" data-order="${o.id}" onchange="updateOrderSt(this)">
+                  <option value="processing" ${o.status==='processing'?'selected':''}>Processing</option>
+                  <option value="shipped" ${o.status==='shipped'?'selected':''}>Shipped</option>
+                  <option value="delivered" ${o.status==='delivered'?'selected':''}>Delivered</option>
+                </select>
+              </td>
+            </tr>`).join('')}
+          </tbody></table>`}
+        </div>`;
+      document.getElementById('order-search')?.addEventListener('input', (e) => {
+        const q = e.target.value.toLowerCase();
+        body.querySelectorAll('#orders-tbody tr').forEach(row => { row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none'; });
+      });
+    }
+    window.updateOrderSt = function(sel) {
+      ShoplifyData.updateOrderStatus(sel.dataset.order, sel.value);
+      Toast.success('Order status updated to ' + sel.value);
+      renderOrders(document.getElementById('panel-body'));
+    };
+
+    // ---- USERS ----
+    function renderUsers(body) {
+      const users = ShoplifyData.getAllUsers();
+      body.innerHTML = `
+        <div class="toolbar"><input type="text" class="form-input" id="user-search" placeholder="Search users..." style="max-width:300px"><span style="font-size:var(--fs-sm);color:var(--text-secondary)">${users.length} users</span></div>
+        <div class="chart-card mt-4"><table class="data-table"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th><th>Status</th><th>Actions</th></tr></thead><tbody id="users-tbody">
+          ${users.map(u => `<tr>
+            <td><div style="display:flex;align-items:center;gap:var(--space-2)"><span class="avatar avatar--sm">${u.name.charAt(0)}</span><strong>${u.name}</strong></div></td>
+            <td>${u.email}</td>
+            <td><span class="badge ${u.role==='admin'?'badge--error':u.role==='seller'?'badge--primary':'badge--success'}">${u.role || 'user'}</span></td>
+            <td>${new Date(u.joined).toLocaleDateString()}</td>
+            <td>${u.banned ? '<span class="badge badge--error">Banned</span>' : '<span class="badge badge--success">Active</span>'}</td>
+            <td class="data-table__actions">${u.role !== 'admin' ? `<button class="btn btn--ghost btn--sm ban-user" data-id="${u.id}" style="color:${u.banned?'var(--color-success)':'var(--color-error)'}"><i class="fas ${u.banned?'fa-check':'fa-ban'}"></i> ${u.banned?'Unban':'Ban'}</button>` : '<span style="color:var(--text-tertiary);font-size:var(--fs-xs)">—</span>'}</td>
+          </tr>`).join('')}
+        </tbody></table></div>`;
+      body.querySelectorAll('.ban-user').forEach(btn => btn.addEventListener('click', () => { ShoplifyData.toggleUserBan(parseInt(btn.dataset.id)); renderUsers(body); Toast.info('User status updated'); }));
+      document.getElementById('user-search')?.addEventListener('input', (e) => { const q = e.target.value.toLowerCase(); body.querySelectorAll('#users-tbody tr').forEach(row => { row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none'; }); });
+    }
+
+    // ---- SELLERS ----
+    function renderSellers(body) {
+      const sellers = ShoplifyData.getSellers();
+      body.innerHTML = `
+        <div class="toolbar"><span style="font-size:var(--fs-sm);color:var(--text-secondary)">${sellers.length} sellers</span></div>
+        <div class="chart-card mt-4">
+          ${!sellers.length ? '<p style="text-align:center;color:var(--text-tertiary);padding:var(--space-8)">No sellers registered yet</p>' : `
+          <table class="data-table"><thead><tr><th>Shop Name</th><th>Owner</th><th>Email</th><th>Products</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+            ${sellers.map(s => `<tr>
+              <td><strong>${s.shop?.name || s.name}</strong></td>
+              <td>${s.name}</td>
+              <td>${s.email}</td>
+              <td>${ShoplifyData.getSellerProducts(s.id).length}</td>
+              <td><span class="badge ${s.shop?.status==='approved'?'badge--success':s.shop?.status==='rejected'?'badge--error':'badge--warning'}">${s.shop?.status || 'pending'}</span></td>
+              <td class="data-table__actions">
+                ${s.shop?.status !== 'approved' ? `<button class="btn btn--ghost btn--sm approve-seller" data-id="${s.id}" style="color:var(--color-success)"><i class="fas fa-check"></i> Approve</button>` : ''}
+                ${s.shop?.status !== 'rejected' ? `<button class="btn btn--ghost btn--sm reject-seller" data-id="${s.id}" style="color:var(--color-error)"><i class="fas fa-times"></i> Reject</button>` : ''}
+              </td>
+            </tr>`).join('')}
+          </tbody></table>`}
+        </div>`;
+      body.querySelectorAll('.approve-seller').forEach(btn => btn.addEventListener('click', () => { ShoplifyData.approveSellerById(parseInt(btn.dataset.id)); renderSellers(body); Toast.success('Seller approved'); }));
+      body.querySelectorAll('.reject-seller').forEach(btn => btn.addEventListener('click', () => { ShoplifyData.rejectSellerById(parseInt(btn.dataset.id)); renderSellers(body); Toast.info('Seller rejected'); }));
+    }
+
+    // ---- VOUCHERS ----
+    function renderVouchersSection(body) {
+      const vouchers = ShoplifyData.getVouchers();
+      body.innerHTML = `
+        <div class="toolbar"><span style="font-size:var(--fs-sm);color:var(--text-secondary)">${vouchers.length} active vouchers</span><button class="btn btn--primary" id="add-voucher-btn"><i class="fas fa-plus"></i> Add Voucher</button></div>
+        <div class="chart-card mt-4"><table class="data-table"><thead><tr><th>Code</th><th>Type</th><th>Discount</th><th>Min Spend</th><th>Description</th><th>Actions</th></tr></thead><tbody>
+          ${vouchers.map(v => `<tr>
+            <td><strong style="color:var(--color-primary)">${v.code}</strong></td>
+            <td><span class="badge badge--primary">${v.type}</span></td>
+            <td>${v.type==='percent'?v.discount+'%':v.type==='fixed'?'RM'+v.discount:'Free'}</td>
+            <td>RM${v.minSpend}</td>
+            <td>${v.desc}</td>
+            <td class="data-table__actions"><button class="btn btn--ghost btn--sm del-voucher" data-code="${v.code}" style="color:var(--color-error)"><i class="fas fa-trash"></i></button></td>
+          </tr>`).join('')}
+        </tbody></table></div>`;
+      document.getElementById('add-voucher-btn').addEventListener('click', () => { document.getElementById('voucher-form').reset(); document.getElementById('voucher-modal').style.display = 'flex'; });
+      body.querySelectorAll('.del-voucher').forEach(btn => btn.addEventListener('click', () => { if(confirm('Delete this voucher?')) { ShoplifyData.deleteVoucher(btn.dataset.code); renderVouchersSection(body); Toast.success('Voucher deleted'); } }));
+    }
+
+    document.getElementById('voucher-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      ShoplifyData.addVoucher({
+        code: document.getElementById('vf-code').value.toUpperCase(),
+        type: document.getElementById('vf-type').value,
+        discount: parseFloat(document.getElementById('vf-discount').value) || 0,
+        minSpend: parseFloat(document.getElementById('vf-minspend').value) || 0,
+        desc: document.getElementById('vf-desc').value,
+      });
+      document.getElementById('voucher-modal').style.display = 'none';
+      Toast.success('Voucher added');
+      renderVouchersSection(document.getElementById('panel-body'));
+    });
+
+    // Initial render
+    renderSection();
+  });
+  </script>
+</body>
+</html>

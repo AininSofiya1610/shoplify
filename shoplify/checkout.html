@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout — Shoplify</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/variables.css"><link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/components.css"><link rel="stylesheet" href="css/layout.css"><link rel="stylesheet" href="css/pages/checkout.css">
+</head>
+<body>
+  <div id="header-root"></div>
+  <main class="page-wrapper">
+    <div class="container checkout-page">
+      <h1 style="margin-bottom:var(--space-6)"><i class="fas fa-credit-card" style="color:var(--color-primary)"></i> Checkout</h1>
+      <div id="checkout-content"></div>
+    </div>
+  </main>
+  <div id="footer-root"></div>
+  <script src="js/data.js"></script><script src="js/components/toast.js"></script><script src="js/components/header.js"></script><script src="js/components/footer.js"></script><script src="js/components/product-card.js"></script><script src="js/app.js"></script>
+  <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const user = ShoplifyData.getCurrentUser();
+    const cart = ShoplifyData.getCart();
+    const container = document.getElementById('checkout-content');
+
+    if (!cart.length) { container.innerHTML = '<div class="empty-state"><div class="empty-state__icon"><i class="fas fa-shopping-cart"></i></div><h3 class="empty-state__title">No items to checkout</h3><a href="products.html" class="btn btn--primary mt-4">Continue Shopping</a></div>'; return; }
+    if (!user) { container.innerHTML = '<div class="empty-state"><div class="empty-state__icon"><i class="fas fa-user-lock"></i></div><h3 class="empty-state__title">Please login to checkout</h3><p class="empty-state__text">You need an account to place orders.</p><a href="auth.html" class="btn btn--primary mt-4">Login / Register</a></div>'; return; }
+
+    const subtotal = ShoplifyData.getCartTotal();
+    const shipping = subtotal >= 15 ? 0 : 4.99;
+    const total = subtotal + shipping;
+    const addresses = user.addresses || [];
+    let selectedAddress = addresses[0] || null;
+    let selectedPayment = 'cod';
+
+    container.innerHTML = `
+    <div class="checkout-layout">
+      <div>
+        <div class="checkout-section">
+          <h2 class="checkout-section__title"><span class="checkout-section__number">1</span> Shipping Address</h2>
+          ${addresses.length ? addresses.map((a, i) => `
+            <div class="address-card ${i === 0 ? 'selected' : ''}" data-addr="${i}">
+              <div class="address-card__radio"></div>
+              <div>
+                <div class="address-card__name">${a.name} | ${a.phone}</div>
+                <div class="address-card__detail">${a.address}</div>
+                ${a.isDefault ? '<span class="address-card__default">Default</span>' : ''}
+              </div>
+            </div>`).join('') : '<p style="color:var(--text-secondary)">No saved addresses. Please add one below.</p>'}
+          <div class="form-group mt-4">
+            <label class="form-label">Or enter new address:</label>
+            <input type="text" class="form-input" id="new-name" placeholder="Full Name" value="${user.name}">
+          </div>
+          <div class="form-group"><input type="text" class="form-input" id="new-phone" placeholder="Phone Number" value="012-3456789"></div>
+          <div class="form-group"><textarea class="form-input" id="new-address" placeholder="Full Address" rows="3">${addresses[0]?.address || ''}</textarea></div>
+        </div>
+        <div class="checkout-section">
+          <h2 class="checkout-section__title"><span class="checkout-section__number">2</span> Payment Method</h2>
+          <div class="payment-methods">
+            <div class="payment-method selected" data-pay="cod"><div class="payment-method__radio"></div><div class="payment-method__icon"><i class="fas fa-money-bill-wave"></i></div><div class="payment-method__name">Cash on Delivery</div></div>
+            <div class="payment-method" data-pay="card"><div class="payment-method__radio"></div><div class="payment-method__icon"><i class="fas fa-credit-card"></i></div><div class="payment-method__name">Credit / Debit Card</div></div>
+            <div class="payment-method" data-pay="ewallet"><div class="payment-method__radio"></div><div class="payment-method__icon"><i class="fas fa-wallet"></i></div><div class="payment-method__name">E-Wallet</div></div>
+            <div class="payment-method" data-pay="banking"><div class="payment-method__radio"></div><div class="payment-method__icon"><i class="fas fa-university"></i></div><div class="payment-method__name">Online Banking</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="checkout-summary">
+        <h3 class="checkout-summary__title">Order Summary</h3>
+        ${cart.map(item => { const p = ShoplifyData.getProduct(item.productId); if(!p) return ''; return `
+          <div class="checkout-summary__item"><img class="checkout-summary__item-img" src="${p.image}" alt="" onerror="this.style.display='none'"><div class="checkout-summary__item-info"><div class="checkout-summary__item-name">${p.name}</div><div class="checkout-summary__item-qty">Qty: ${item.qty}${item.variation ? ' | ' + item.variation : ''}</div></div><div class="checkout-summary__item-price">${formatRM(p.price * item.qty)}</div></div>`; }).join('')}
+        <div class="checkout-summary__totals">
+          <div class="cart-summary__row"><span>Subtotal</span><span>${formatRM(subtotal)}</span></div>
+          <div class="cart-summary__row"><span>Shipping</span><span>${shipping === 0 ? '<span style="color:var(--color-success)">FREE</span>' : formatRM(shipping)}</span></div>
+          <div class="cart-summary__row cart-summary__row--total"><span>Total</span><span class="cart-summary__value">${formatRM(total)}</span></div>
+        </div>
+        <button class="btn btn--primary btn--lg btn--full mt-4" id="place-order-btn"><i class="fas fa-check"></i> Place Order</button>
+        <div class="cart-summary__secure mt-3"><i class="fas fa-shield-alt"></i> Your payment is secured</div>
+      </div>
+    </div>`;
+
+    // Address selection
+    document.querySelectorAll('.address-card').forEach(card => {
+      card.addEventListener('click', () => { document.querySelectorAll('.address-card').forEach(c => c.classList.remove('selected')); card.classList.add('selected'); selectedAddress = addresses[parseInt(card.dataset.addr)]; });
+    });
+
+    // Payment selection
+    document.querySelectorAll('.payment-method').forEach(pm => {
+      pm.addEventListener('click', () => { document.querySelectorAll('.payment-method').forEach(p => p.classList.remove('selected')); pm.classList.add('selected'); selectedPayment = pm.dataset.pay; });
+    });
+
+    // Place order
+    document.getElementById('place-order-btn').addEventListener('click', () => {
+      const address = document.getElementById('new-address').value.trim() || selectedAddress?.address;
+      if (!address) { Toast.error('Address required', 'Please enter your shipping address'); return; }
+      const order = ShoplifyData.placeOrder(address, selectedPayment);
+      if (!order) { Toast.error('Order failed'); return; }
+
+      // Show success
+      const overlay = document.createElement('div');
+      overlay.className = 'order-success';
+      overlay.innerHTML = `<div class="order-success__card"><div class="order-success__icon"><i class="fas fa-check"></i></div><h2 class="order-success__title">Order Placed Successfully!</h2><p class="order-success__text">Your order <span class="order-success__order-id">${order.id}</span> has been confirmed.</p><div class="order-success__actions"><a href="profile.html?tab=orders" class="btn btn--secondary">View Orders</a><a href="index.html" class="btn btn--primary">Continue Shopping</a></div></div>`;
+      document.body.appendChild(overlay);
+      Header.updateCartBadge();
+    });
+  });
+  </script>
+</body>
+</html>

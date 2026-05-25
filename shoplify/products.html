@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Products — Shoplify</title>
+  <meta name="description" content="Browse and discover amazing products at the best prices on Shoplify.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/pages/products.css">
+</head>
+<body>
+  <div id="header-root"></div>
+  <main class="page-wrapper">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">Home</a><span class="breadcrumb__separator"><i class="fas fa-chevron-right"></i></span><span class="breadcrumb__current" id="breadcrumb-current">All Products</span></div>
+      <button class="filter-toggle-mobile" id="filter-toggle"><i class="fas fa-sliders-h"></i> Filters</button>
+      <div class="products-page">
+        <!-- Sidebar -->
+        <aside class="filters-sidebar" id="filters-sidebar">
+          <div class="filter-card">
+            <div class="filter-card__title">Category <i class="fas fa-chevron-down"></i></div>
+            <div id="category-filters"></div>
+          </div>
+          <div class="filter-card">
+            <div class="filter-card__title">Price Range</div>
+            <div class="price-range">
+              <div class="price-range__inputs">
+                <input type="number" class="price-range__input" id="price-min" placeholder="Min" min="0">
+                <span class="price-range__separator">—</span>
+                <input type="number" class="price-range__input" id="price-max" placeholder="Max" min="0">
+              </div>
+              <button class="btn btn--primary btn--sm price-range__apply" id="apply-price">Apply</button>
+            </div>
+          </div>
+          <div class="filter-card">
+            <div class="filter-card__title">Rating</div>
+            <div id="rating-filters"></div>
+          </div>
+          <button class="btn btn--ghost btn--full mt-4" id="clear-filters"><i class="fas fa-times"></i> Clear All Filters</button>
+        </aside>
+        <!-- Products -->
+        <div class="products-content">
+          <div class="sort-bar">
+            <div class="sort-bar__options">
+              <span class="sort-bar__label">Sort by:</span>
+              <button class="sort-option active" data-sort="popular">Popular</button>
+              <button class="sort-option" data-sort="newest">Newest</button>
+              <button class="sort-option" data-sort="price-low">Price ↑</button>
+              <button class="sort-option" data-sort="price-high">Price ↓</button>
+              <button class="sort-option" data-sort="rating">Top Rated</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:var(--space-3)">
+              <span class="sort-bar__results" id="results-count"></span>
+              <div class="sort-bar__view">
+                <button class="sort-bar__view-btn active" data-view="grid" title="Grid view"><i class="fas fa-th"></i></button>
+                <button class="sort-bar__view-btn" data-view="list" title="List view"><i class="fas fa-list"></i></button>
+              </div>
+            </div>
+          </div>
+          <div class="products-grid stagger-children" id="products-grid"></div>
+          <div class="pagination" id="pagination"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <div id="footer-root"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/components/toast.js"></script>
+  <script src="js/components/header.js"></script>
+  <script src="js/components/footer.js"></script>
+  <script src="js/components/product-card.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    let allProducts = [...ShoplifyData.products];
+    let filtered = [...allProducts];
+    let currentSort = 'popular';
+    let currentView = 'grid';
+    let activeCategory = getParam('category');
+    let searchQuery = getParam('search');
+    let isFlash = getParam('flash');
+    let minPrice = null, maxPrice = null, minRating = 0;
+    const perPage = 15;
+    let page = 1;
+
+    // Set breadcrumb
+    const bc = document.getElementById('breadcrumb-current');
+    if (activeCategory) { const c = ShoplifyData.categories.find(c => c.id === activeCategory); if (c) bc.textContent = c.name; }
+    else if (searchQuery) bc.textContent = `Search: "${searchQuery}"`;
+    else if (isFlash) bc.textContent = 'Flash Deals';
+
+    // Category filters
+    document.getElementById('category-filters').innerHTML = ShoplifyData.categories.map(c => `
+      <label class="filter-option" data-cat="${c.id}">
+        <div class="filter-checkbox ${activeCategory === c.id ? 'checked' : ''}"></div>
+        ${c.name}
+        <span class="filter-option__count">${ShoplifyData.getProductsByCategory(c.id).length}</span>
+      </label>`).join('');
+    document.querySelectorAll('[data-cat]').forEach(el => {
+      el.addEventListener('click', () => {
+        const cb = el.querySelector('.filter-checkbox');
+        cb.classList.toggle('checked');
+        activeCategory = cb.classList.contains('checked') ? el.dataset.cat : null;
+        document.querySelectorAll('[data-cat]').forEach(o => { if (o !== el) o.querySelector('.filter-checkbox').classList.remove('checked'); });
+        applyFilters();
+      });
+    });
+
+    // Rating filters
+    document.getElementById('rating-filters').innerHTML = [5,4,3,2,1].map(r => `
+      <div class="filter-rating" data-rating="${r}">${starsHTML(r)} <span>& Up</span></div>`).join('');
+    document.querySelectorAll('[data-rating]').forEach(el => {
+      el.addEventListener('click', () => { minRating = parseInt(el.dataset.rating); applyFilters(); });
+    });
+
+    // Price filter
+    document.getElementById('apply-price').addEventListener('click', () => {
+      minPrice = parseFloat(document.getElementById('price-min').value) || null;
+      maxPrice = parseFloat(document.getElementById('price-max').value) || null;
+      applyFilters();
+    });
+
+    // Clear filters
+    document.getElementById('clear-filters').addEventListener('click', () => {
+      activeCategory = null; searchQuery = null; isFlash = null; minPrice = null; maxPrice = null; minRating = 0;
+      document.querySelectorAll('.filter-checkbox').forEach(cb => cb.classList.remove('checked'));
+      document.getElementById('price-min').value = '';
+      document.getElementById('price-max').value = '';
+      bc.textContent = 'All Products';
+      applyFilters();
+    });
+
+    // Sort
+    document.querySelectorAll('.sort-option').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.sort-option').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentSort = btn.dataset.sort;
+        applyFilters();
+      });
+    });
+
+    // View toggle
+    document.querySelectorAll('.sort-bar__view-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.sort-bar__view-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentView = btn.dataset.view;
+        const grid = document.getElementById('products-grid');
+        grid.classList.toggle('products-grid--list', currentView === 'list');
+      });
+    });
+
+    // Mobile filter toggle
+    document.getElementById('filter-toggle').addEventListener('click', () => {
+      document.getElementById('filters-sidebar').classList.toggle('active');
+    });
+
+    function applyFilters() {
+      filtered = [...allProducts];
+      if (activeCategory) filtered = filtered.filter(p => p.category === activeCategory);
+      if (searchQuery) { const q = searchQuery.toLowerCase(); filtered = filtered.filter(p => p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q)); }
+      if (isFlash) filtered = filtered.filter(p => p.flash);
+      if (minPrice !== null) filtered = filtered.filter(p => p.price >= minPrice);
+      if (maxPrice !== null) filtered = filtered.filter(p => p.price <= maxPrice);
+      if (minRating > 0) filtered = filtered.filter(p => p.rating >= minRating);
+
+      // Sort
+      switch (currentSort) {
+        case 'newest': filtered.sort((a, b) => b.id - a.id); break;
+        case 'price-low': filtered.sort((a, b) => a.price - b.price); break;
+        case 'price-high': filtered.sort((a, b) => b.price - a.price); break;
+        case 'rating': filtered.sort((a, b) => b.rating - a.rating); break;
+        default: filtered.sort((a, b) => b.sold - a.sold);
+      }
+
+      page = 1;
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const start = (page - 1) * perPage;
+      const pageProducts = filtered.slice(start, start + perPage);
+      document.getElementById('results-count').textContent = `${filtered.length} products`;
+      ProductCard.renderGrid(pageProducts, 'products-grid');
+      if (currentView === 'list') document.getElementById('products-grid').classList.add('products-grid--list');
+
+      // Pagination
+      const totalPages = Math.ceil(filtered.length / perPage);
+      const pag = document.getElementById('pagination');
+      if (totalPages <= 1) { pag.innerHTML = ''; return; }
+      let html = `<button class="pagination__btn" ${page <= 1 ? 'disabled' : ''} onclick="goPage(${page-1})"><i class="fas fa-chevron-left"></i></button>`;
+      for (let i = 1; i <= totalPages; i++) html += `<button class="pagination__btn ${i===page?'active':''}" onclick="goPage(${i})">${i}</button>`;
+      html += `<button class="pagination__btn" ${page >= totalPages ? 'disabled' : ''} onclick="goPage(${page+1})"><i class="fas fa-chevron-right"></i></button>`;
+      pag.innerHTML = html;
+    }
+
+    window.goPage = (p) => { page = p; renderProducts(); window.scrollTo({ top: 200, behavior: 'smooth' }); };
+
+    applyFilters();
+  });
+  </script>
+</body>
+</html>

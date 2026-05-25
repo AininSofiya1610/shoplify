@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shopping Cart — Shoplify</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/variables.css"><link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/components.css"><link rel="stylesheet" href="css/layout.css"><link rel="stylesheet" href="css/pages/cart.css">
+</head>
+<body>
+  <div id="header-root"></div>
+  <main class="page-wrapper">
+    <div class="container cart-page">
+      <h1 style="margin-bottom:var(--space-6)"><i class="fas fa-shopping-cart" style="color:var(--color-primary)"></i> Shopping Cart</h1>
+      <div id="cart-content"></div>
+    </div>
+  </main>
+  <div id="footer-root"></div>
+  <script src="js/data.js"></script><script src="js/components/toast.js"></script><script src="js/components/header.js"></script><script src="js/components/footer.js"></script><script src="js/components/product-card.js"></script><script src="js/app.js"></script>
+  <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    let appliedVoucher = null;
+    renderCart();
+
+    function renderCart() {
+      const cart = ShoplifyData.getCart();
+      const container = document.getElementById('cart-content');
+      if (!cart.length) {
+        container.innerHTML = `<div class="empty-state"><div class="empty-state__icon"><i class="fas fa-shopping-cart"></i></div><h3 class="empty-state__title">Your cart is empty</h3><p class="empty-state__text">Looks like you haven't added anything to your cart yet.</p><a href="products.html" class="btn btn--primary">Start Shopping</a></div>`;
+        return;
+      }
+
+      const subtotal = ShoplifyData.getCartTotal();
+      let discount = 0, shipping = subtotal >= 15 ? 0 : 4.99;
+      if (appliedVoucher) {
+        if (appliedVoucher.type === 'percent') discount = subtotal * appliedVoucher.discount / 100;
+        else if (appliedVoucher.type === 'fixed') discount = appliedVoucher.discount;
+        else if (appliedVoucher.type === 'shipping') shipping = 0;
+      }
+      const total = subtotal - discount + shipping;
+
+      container.innerHTML = `
+      <div class="cart-layout">
+        <div class="cart-items">
+          <div class="cart-header"><span>Product</span><span style="text-align:center">Unit Price</span><span style="text-align:center">Quantity</span><span style="text-align:center">Total</span><span></span></div>
+          ${cart.map(item => {
+            const p = ShoplifyData.getProduct(item.productId);
+            if (!p) return '';
+            return `<div class="cart-item" data-id="${p.id}" data-var="${item.variation || ''}">
+              <div class="cart-item__product">
+                <img class="cart-item__image" src="${p.image}" alt="${p.name}" onerror="this.style.display='none'">
+                <div><div class="cart-item__name">${p.name}</div>${item.variation ? `<div class="cart-item__variant">Variation: ${item.variation}</div>` : ''}</div>
+              </div>
+              <div class="cart-item__price">${formatRM(p.price)}</div>
+              <div style="display:flex;justify-content:center">
+                <div class="qty-selector">
+                  <button class="qty-selector__btn qty-dec" data-id="${p.id}" data-var="${item.variation || ''}">−</button>
+                  <input type="number" class="qty-selector__value qty-val" value="${item.qty}" min="1" max="${p.stock}" data-id="${p.id}" data-var="${item.variation || ''}">
+                  <button class="qty-selector__btn qty-inc" data-id="${p.id}" data-var="${item.variation || ''}">+</button>
+                </div>
+              </div>
+              <div class="cart-item__total">${formatRM(p.price * item.qty)}</div>
+              <button class="cart-item__remove" data-id="${p.id}" data-var="${item.variation || ''}" title="Remove"><i class="fas fa-trash-alt"></i></button>
+            </div>`;
+          }).join('')}
+        </div>
+        <div class="cart-summary">
+          <h3 class="cart-summary__title">Order Summary</h3>
+          <div class="voucher-input">
+            <input type="text" id="voucher-code" placeholder="Enter voucher code" value="${appliedVoucher ? appliedVoucher.code : ''}">
+            <button class="btn btn--primary btn--sm" id="apply-voucher">Apply</button>
+          </div>
+          ${appliedVoucher ? `<div style="font-size:var(--fs-xs);color:var(--color-success);margin-bottom:var(--space-3)"><i class="fas fa-check-circle"></i> Voucher "${appliedVoucher.code}" applied!</div>` : ''}
+          <div class="cart-summary__row"><span>Subtotal (${cart.reduce((s,i) => s+i.qty, 0)} items)</span><span>${formatRM(subtotal)}</span></div>
+          <div class="cart-summary__row"><span>Shipping</span><span>${shipping === 0 ? '<span style="color:var(--color-success)">FREE</span>' : formatRM(shipping)}</span></div>
+          ${discount > 0 ? `<div class="cart-summary__row"><span>Discount</span><span class="cart-summary__value--discount">-${formatRM(discount)}</span></div>` : ''}
+          <div class="cart-summary__row cart-summary__row--total"><span>Total</span><span class="cart-summary__value">${formatRM(total)}</span></div>
+          <a href="checkout.html" class="btn btn--primary btn--lg btn--full cart-summary__checkout"><i class="fas fa-lock"></i> Proceed to Checkout</a>
+          <div class="cart-summary__secure"><i class="fas fa-shield-alt"></i> Secure checkout guaranteed</div>
+          <div class="available-vouchers">
+            <div class="available-vouchers__title"><i class="fas fa-ticket-alt" style="color:var(--color-primary)"></i> Available Vouchers</div>
+            ${ShoplifyData.vouchers.map(v => `<div class="voucher-card" style="margin-bottom:var(--space-2);cursor:pointer" data-code="${v.code}"><div class="voucher-card__icon"><i class="fas fa-tag"></i></div><div class="voucher-card__info"><div class="voucher-card__title">${v.code}</div><div class="voucher-card__desc">${v.desc} (Min. RM${v.minSpend})</div></div></div>`).join('')}
+          </div>
+        </div>
+      </div>`;
+
+      // Bind events
+      container.querySelectorAll('.qty-dec').forEach(btn => btn.addEventListener('click', () => { const id = parseInt(btn.dataset.id); const v = btn.dataset.var || null; const cart = ShoplifyData.getCart(); const item = cart.find(i => i.productId === id && (i.variation||'') === (v||'')); if (item && item.qty > 1) { ShoplifyData.updateCartQty(id, item.qty - 1, v); renderCart(); Header.updateCartBadge(); } }));
+      container.querySelectorAll('.qty-inc').forEach(btn => btn.addEventListener('click', () => { const id = parseInt(btn.dataset.id); const v = btn.dataset.var || null; const cart = ShoplifyData.getCart(); const item = cart.find(i => i.productId === id && (i.variation||'') === (v||'')); if (item) { ShoplifyData.updateCartQty(id, item.qty + 1, v); renderCart(); Header.updateCartBadge(); } }));
+      container.querySelectorAll('.cart-item__remove').forEach(btn => btn.addEventListener('click', () => { ShoplifyData.removeFromCart(parseInt(btn.dataset.id), btn.dataset.var || null); renderCart(); Header.updateCartBadge(); Toast.info('Item removed from cart'); }));
+      document.getElementById('apply-voucher').addEventListener('click', () => {
+        const code = document.getElementById('voucher-code').value.trim().toUpperCase();
+        const v = ShoplifyData.vouchers.find(vc => vc.code === code);
+        if (!v) { Toast.error('Invalid voucher', 'This voucher code does not exist'); return; }
+        if (subtotal < v.minSpend) { Toast.warning('Minimum not met', `Spend at least RM${v.minSpend} to use this voucher`); return; }
+        appliedVoucher = v;
+        renderCart();
+        Toast.success('Voucher applied!', v.desc);
+      });
+      container.querySelectorAll('.voucher-card').forEach(vc => vc.addEventListener('click', () => { document.getElementById('voucher-code').value = vc.dataset.code; }));
+    }
+  });
+  </script>
+</body>
+</html>

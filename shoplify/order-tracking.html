@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Track Order — Shoplify</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/variables.css"><link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/components.css"><link rel="stylesheet" href="css/layout.css"><link rel="stylesheet" href="css/pages/profile.css">
+</head>
+<body>
+  <div id="header-root"></div>
+  <main class="page-wrapper">
+    <div class="container tracking-page">
+      <div class="tracking-search">
+        <h1 class="tracking-search__title"><i class="fas fa-truck" style="color:var(--color-primary)"></i> Track Your Order</h1>
+        <p class="tracking-search__subtitle">Enter your order ID to see the current status</p>
+        <div class="tracking-search__form">
+          <input type="text" class="form-input" id="track-input" placeholder="Enter Order ID (e.g. SHP...)">
+          <button class="btn btn--primary" id="track-btn"><i class="fas fa-search"></i> Track</button>
+        </div>
+      </div>
+      <div id="tracking-result"></div>
+    </div>
+  </main>
+  <div id="footer-root"></div>
+  <script src="js/data.js"></script><script src="js/components/toast.js"></script><script src="js/components/header.js"></script><script src="js/components/footer.js"></script><script src="js/components/product-card.js"></script><script src="js/app.js"></script>
+  <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const orderId = getParam('id');
+    if (orderId) { document.getElementById('track-input').value = orderId; trackOrder(orderId); }
+
+    document.getElementById('track-btn').addEventListener('click', () => {
+      const id = document.getElementById('track-input').value.trim();
+      if (id) trackOrder(id);
+    });
+    document.getElementById('track-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { const id = e.target.value.trim(); if (id) trackOrder(id); }
+    });
+
+    function trackOrder(id) {
+      const orders = ShoplifyData.getOrders();
+      const order = orders.find(o => o.id === id);
+      const result = document.getElementById('tracking-result');
+
+      if (!order) { result.innerHTML = `<div class="empty-state"><div class="empty-state__icon"><i class="fas fa-search"></i></div><h3 class="empty-state__title">Order Not Found</h3><p class="empty-state__text">No order found with ID "${id}". Please check your order ID and try again.</p></div>`; return; }
+
+      // Simulate timeline stages
+      const stages = [
+        { status: 'Order Placed', icon: 'fa-check', desc: 'Your order has been placed successfully', completed: true },
+        { status: 'Payment Confirmed', icon: 'fa-credit-card', desc: 'Payment has been verified', completed: true },
+        { status: 'Processing', icon: 'fa-cog', desc: 'Your order is being prepared', completed: order.status !== 'processing', active: order.status === 'processing' },
+        { status: 'Shipped', icon: 'fa-truck', desc: 'Package is on its way', completed: order.status === 'delivered', active: order.status === 'shipped' },
+        { status: 'Delivered', icon: 'fa-home', desc: 'Package has been delivered', completed: order.status === 'delivered', active: false },
+      ];
+
+      result.innerHTML = `
+      <div class="tracking-card animate-fade-in-up">
+        <div class="tracking-card__header">
+          <div><div class="tracking-card__order-id">Order ${order.id}</div><div style="font-size:var(--fs-sm);color:var(--text-tertiary);margin-top:var(--space-1)">Placed on ${new Date(order.date).toLocaleDateString('en-MY', { year:'numeric', month:'long', day:'numeric' })}</div></div>
+          <span class="badge ${order.status==='processing'?'badge--warning':order.status==='shipped'?'badge--primary':'badge--success'}" style="font-size:var(--fs-sm);padding:var(--space-2) var(--space-3)">${order.status.charAt(0).toUpperCase()+order.status.slice(1)}</span>
+        </div>
+
+        <!-- Progress Steps -->
+        <div style="padding:var(--space-6);border-bottom:1px solid var(--border-color)">
+          <div class="progress-steps">
+            ${stages.map(s => `<div class="progress-step ${s.completed ? 'completed' : ''} ${s.active ? 'active' : ''}"><div class="progress-step__icon"><i class="fas ${s.icon}"></i></div><div class="progress-step__label">${s.status}</div></div>`).join('')}
+          </div>
+        </div>
+
+        <!-- Timeline -->
+        <div class="tracking-card__body">
+          <h3 style="margin-bottom:var(--space-4);font-size:var(--fs-md)">Activity Log</h3>
+          <div class="tracking-timeline">
+            ${stages.filter(s => s.completed || s.active).reverse().map((s, i) => `<div class="timeline-item ${i === 0 ? 'active' : 'completed'}"><div class="timeline-item__dot"></div><div class="timeline-item__title">${s.status}</div><div class="timeline-item__time">${new Date(new Date(order.date).getTime() + (stages.indexOf(s) * 3600000)).toLocaleString()}</div><div class="timeline-item__desc">${s.desc}</div></div>`).join('')}
+          </div>
+        </div>
+
+        <!-- Order Items -->
+        <div class="tracking-card__items">
+          <h3 style="margin-bottom:var(--space-3);font-size:var(--fs-md)">Order Items</h3>
+          ${order.items.map(item => `<div class="order-card__item"><img class="order-card__item-img" src="${item.product?.image||''}" alt="" onerror="this.style.display='none'"><span class="order-card__item-name">${item.product?.name||'Product'} x${item.qty}</span><span class="order-card__item-price">${formatRM((item.product?.price||0)*item.qty)}</span></div>`).join('')}
+          <div class="divider"></div>
+          <div style="text-align:right;font-size:var(--fs-md)">Total: <strong style="color:var(--color-primary);font-size:var(--fs-xl)">${formatRM(order.total)}</strong></div>
+        </div>
+      </div>`;
+    }
+  });
+  </script>
+</body>
+</html>

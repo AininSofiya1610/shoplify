@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Detail — Shoplify</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/variables.css"><link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/components.css"><link rel="stylesheet" href="css/layout.css"><link rel="stylesheet" href="css/pages/product-detail.css">
+</head>
+<body>
+  <div id="header-root"></div>
+  <main class="page-wrapper">
+    <div class="container product-detail">
+      <div class="breadcrumb" id="breadcrumb"></div>
+      <div class="product-detail__main" id="product-main"></div>
+      <div class="product-tabs" id="product-tabs"></div>
+      <section class="section"><div class="section__header"><h2 class="section__title"><i class="fas fa-fire"></i> Related Products</h2></div><div class="product-grid stagger-children" id="related-grid"></div></section>
+    </div>
+  </main>
+  <div id="footer-root"></div>
+  <script src="js/data.js"></script><script src="js/components/toast.js"></script><script src="js/components/header.js"></script><script src="js/components/footer.js"></script><script src="js/components/product-card.js"></script><script src="js/app.js"></script>
+  <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const id = getParam('id');
+    const product = ShoplifyData.getProduct(id);
+    if (!product) { document.getElementById('product-main').innerHTML = '<div class="empty-state"><div class="empty-state__icon"><i class="fas fa-box-open"></i></div><h3 class="empty-state__title">Product Not Found</h3><p class="empty-state__text">The product you\'re looking for doesn\'t exist.</p><a href="products.html" class="btn btn--primary mt-4">Browse Products</a></div>'; return; }
+
+    document.title = product.name + ' — Shoplify';
+    const cat = ShoplifyData.categories.find(c => c.id === product.category);
+    const discount = product.originalPrice ? Math.round((1 - product.price / product.originalPrice) * 100) : 0;
+
+    // Breadcrumb
+    document.getElementById('breadcrumb').innerHTML = `<a href="index.html">Home</a><span class="breadcrumb__separator"><i class="fas fa-chevron-right"></i></span><a href="products.html?category=${product.category}">${cat ? cat.name : product.category}</a><span class="breadcrumb__separator"><i class="fas fa-chevron-right"></i></span><span class="breadcrumb__current">${product.name}</span>`;
+
+    // Main section
+    const images = product.images || [product.image];
+    document.getElementById('product-main').innerHTML = `
+      <div class="gallery">
+        <div class="gallery__main" id="main-image"><img src="${images[0]}" alt="${product.name}"></div>
+        <div class="gallery__thumbs">${images.map((img, i) => `<div class="gallery__thumb ${i === 0 ? 'active' : ''}" data-img="${img}"><img src="${img}" alt=""></div>`).join('')}</div>
+      </div>
+      <div class="product-info">
+        <h1 class="product-info__name">${product.name}</h1>
+        <div class="product-info__meta">
+          <div class="product-info__rating">${starsHTML(product.rating)} <span class="product-info__rating-num">${product.rating}</span></div>
+          <div class="product-info__stat"><span>${product.reviews.toLocaleString()} Reviews</span></div>
+          <div class="product-info__stat"><span>${product.sold.toLocaleString()} Sold</span></div>
+        </div>
+        <div class="product-info__price-box">
+          <span class="product-info__price">RM${product.price.toFixed(2)}</span>
+          ${product.originalPrice ? `<span class="product-info__original-price">RM${product.originalPrice.toFixed(2)}</span>` : ''}
+          ${discount > 0 ? `<span class="product-info__discount-badge">${discount}% OFF</span>` : ''}
+        </div>
+        <div>
+          <div class="product-info__section-label">Variation</div>
+          <div class="variation-options">${(product.variations || []).map((v, i) => `<button class="variation-option ${i === 0 ? 'active' : ''}" data-var="${v}">${v}</button>`).join('')}</div>
+        </div>
+        <div>
+          <div class="product-info__section-label">Quantity</div>
+          <div class="product-info__qty">
+            <div class="qty-selector">
+              <button class="qty-selector__btn" id="qty-minus">−</button>
+              <input type="number" class="qty-selector__value" id="qty-input" value="1" min="1" max="${product.stock}">
+              <button class="qty-selector__btn" id="qty-plus">+</button>
+            </div>
+            <span class="product-info__stock">${product.stock} pieces available</span>
+          </div>
+        </div>
+        <div class="product-info__actions">
+          <button class="btn btn--secondary btn--lg" id="add-to-cart-btn"><i class="fas fa-cart-plus"></i> Add to Cart</button>
+          <button class="btn btn--primary btn--lg" id="buy-now-btn"><i class="fas fa-bolt"></i> Buy Now</button>
+        </div>
+        <div class="shipping-info">
+          <div class="shipping-info__item"><i class="fas fa-truck"></i><div><div class="shipping-info__item-label">Shipping</div><div class="shipping-info__item-value">Free shipping for orders above RM15</div></div></div>
+          <div class="shipping-info__item"><i class="fas fa-shield-alt"></i><div><div class="shipping-info__item-label">Shoplify Guarantee</div><div class="shipping-info__item-value">Get what you ordered or your money back</div></div></div>
+          <div class="shipping-info__item"><i class="fas fa-undo"></i><div><div class="shipping-info__item-label">Free Returns</div><div class="shipping-info__item-value">15-day hassle-free return policy</div></div></div>
+        </div>
+      </div>`;
+
+    // Thumbs
+    document.querySelectorAll('.gallery__thumb').forEach(th => {
+      th.addEventListener('click', () => {
+        document.querySelectorAll('.gallery__thumb').forEach(t => t.classList.remove('active'));
+        th.classList.add('active');
+        document.querySelector('#main-image img').src = th.dataset.img;
+      });
+    });
+
+    // Variations
+    document.querySelectorAll('.variation-option').forEach(btn => {
+      btn.addEventListener('click', () => { document.querySelectorAll('.variation-option').forEach(b => b.classList.remove('active')); btn.classList.add('active'); });
+    });
+
+    // Qty
+    const qtyInput = document.getElementById('qty-input');
+    document.getElementById('qty-minus').addEventListener('click', () => { qtyInput.value = Math.max(1, parseInt(qtyInput.value) - 1); });
+    document.getElementById('qty-plus').addEventListener('click', () => { qtyInput.value = Math.min(product.stock, parseInt(qtyInput.value) + 1); });
+
+    // Add to cart
+    document.getElementById('add-to-cart-btn').addEventListener('click', () => {
+      const variation = document.querySelector('.variation-option.active')?.dataset.var || null;
+      ShoplifyData.addToCart(product.id, parseInt(qtyInput.value), variation);
+      Header.updateCartBadge();
+      Toast.success('Added to Cart', `${product.name} has been added to your cart`);
+    });
+
+    // Buy now
+    document.getElementById('buy-now-btn').addEventListener('click', () => {
+      const variation = document.querySelector('.variation-option.active')?.dataset.var || null;
+      ShoplifyData.addToCart(product.id, parseInt(qtyInput.value), variation);
+      window.location.href = 'cart.html';
+    });
+
+    // Tabs
+    const reviews = ShoplifyData.sampleReviews;
+    const avgRating = product.rating;
+    const ratingDist = [0,0,0,0,0];
+    reviews.forEach(r => ratingDist[r.rating - 1]++);
+
+    document.getElementById('product-tabs').innerHTML = `
+      <div class="tabs">
+        <button class="tab active" data-tab="desc">Description</button>
+        <button class="tab" data-tab="reviews">Reviews (${product.reviews.toLocaleString()})</button>
+        <button class="tab" data-tab="shipping">Shipping</button>
+      </div>
+      <div class="tab-content active" id="tab-desc">
+        <div class="product-description">
+          <p>${product.description}</p>
+          <h3>Key Features</h3>
+          <ul><li>Premium quality materials</li><li>Carefully inspected before shipping</li><li>100% satisfaction guaranteed</li><li>Eco-friendly packaging</li></ul>
+        </div>
+      </div>
+      <div class="tab-content" id="tab-reviews">
+        <div class="reviews-summary">
+          <div class="reviews-summary__score"><div class="reviews-summary__number">${avgRating}</div><div>${starsHTML(avgRating)}</div><div class="reviews-summary__total">${product.reviews.toLocaleString()} reviews</div></div>
+          <div class="reviews-summary__bars">${[5,4,3,2,1].map(r => { const count = ratingDist[r-1]; const pct = reviews.length ? (count/reviews.length*100) : 0; return `<div class="review-bar"><div class="review-bar__label">${r} <i class="fas fa-star" style="color:var(--color-star);font-size:10px"></i></div><div class="review-bar__track"><div class="review-bar__fill" style="width:${pct}%"></div></div><div class="review-bar__count">${count}</div></div>`; }).join('')}</div>
+        </div>
+        <div>${reviews.map(r => `<div class="review-item"><div class="review-item__header"><span class="avatar avatar--sm">${r.user.charAt(0)}</span><div><div class="review-item__author">${r.user}</div><div class="review-item__date">${new Date(r.date).toLocaleDateString()}</div></div></div><div class="review-item__rating">${starsHTML(r.rating)}</div><p class="review-item__text">${r.text}</p><div class="review-item__helpful"><button class="review-item__helpful-btn"><i class="far fa-thumbs-up"></i> Helpful (${r.helpful})</button></div></div>`).join('')}</div>
+      </div>
+      <div class="tab-content" id="tab-shipping"><div class="product-description"><h3>Shipping Information</h3><ul><li>Free shipping on orders above RM15</li><li>Standard delivery: 3-5 business days</li><li>Express delivery: 1-2 business days (additional RM5)</li><li>Tracking number provided after shipment</li></ul><h3>Return Policy</h3><ul><li>15-day free return policy</li><li>Items must be in original condition</li><li>Refund processed within 3-5 business days</li></ul></div></div>`;
+
+    // Tab switching
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+      });
+    });
+
+    // Related products
+    const related = ShoplifyData.getProductsByCategory(product.category).filter(p => p.id !== product.id).slice(0, 5);
+    ProductCard.renderGrid(related, 'related-grid');
+  });
+  </script>
+</body>
+</html>
